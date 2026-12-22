@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f172a">
 <title>Bayazit Mogel-Check</title>
+<meta name="description" content="Mogelpackungen erkennen.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Bayazit Mogel-Check">
+<meta property="og:description" content="Mogelpackungen erkennen.">
+<meta property="og:url" content="https://mogel.kompassapps.de/">
+<meta property="og:image" content="https://mogel.kompassapps.de/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -91,5 +101,9 @@
 
 <script src="app.js"></script>
 
+<script src="kompass-start.js"></script>
+<script src="kompass-farben.js"></script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"&&/kompassapps\.de$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(function(){})</script>
+<style id="schmal">.kf-hell input{background:var(--card,#fff)!important}</style>
 </body>
 </html>
