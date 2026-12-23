@@ -9,7 +9,7 @@ Barcode scannen oder Namen suchen und sehen, wie sich Füllmenge, Preis, Grundpr
 | `logik.js` | Rechenlogik: Mengen lesen, Prüfziffer, Verläufe, Zutatenvergleich |
 | `app.js` | Oberfläche, Speicher, Datenabruf, Scanner |
 | `stil.css` | Aussehen (Kompass Dark), Farben stehen in `index.html` |
-| `sw.js` | Offline-Speicher. Nach neuen Dateien die Nummer in `CACHE` erhöhen |
+| `sw.js` | Offline-Speicher. Bei jeder Änderung die Nummer in `CACHE` und hinter `?v=` in `index.html` gemeinsam erhöhen |
 
 Wichtig zu wissen:
 - Open Food Facts erlaubt 15 Produktabfragen pro Minute. Darum lädt der Verlauf langsam nach (`TEMPO` in `app.js`). Nicht beschleunigen, sonst werden Abfragen abgelehnt.
