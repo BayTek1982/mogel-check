@@ -115,10 +115,14 @@ const Logik = (() => {
 
   /* ---------- Zutaten vergleichen ---------- */
   function zutaten(text){
-    const s = String(text || "").slice(0, 4000).toLowerCase().replace(/_/g, "").split(/kann (?:auch )?(?:spuren|.{0,60}enthalten)|spuren von/)[0]
+    const s = String(text || "").slice(0, 4000).normalize("NFC").toLowerCase().replace(/_/g, "").split(/kann (?:auch )?(?:spuren|.{0,60}enthalten)|spuren von/)[0]
       .replace(/^\s*zutaten\s*:?/, "").replace(/\d+(?:[.,]\d+)?\s*%/g, "").replace(/[()[\]{}:;*•]/g, ",");
     return [...new Set(s.split(/,|\.\s/).map(x => x.replace(/[^a-zäöüß0-9 \-]/g, " ").replace(/\s+/g, " ").trim()).filter(x => x.length > 2 && x.length < 60 && /[a-zäöü]{2}/.test(x)))];
   }
+  /* Ist der Text eine saubere deutsche Zutatenliste? In der Datenbank stehen auch falsch erkannte Fotos und fremde Sprachen.
+     Mindestens 70 % der Zutaten müssen ein bekanntes deutsches Wort enthalten. */
+  const WORT = /zucker|salz|wasser|mehl|milch|butter|rahm|sahne|molke|käse|joghurt|quark|laktose|öl|fett|ei(?:er|gelb|klar|weiß|pulver)|weizen|roggen|dinkel|hafer|gerste|mais|reis|stärke|kleber|gluten|hefe|sauerteig|backtrieb|natron|soda|kakao|schokolade|vanill|haselnu|mandel|erdnu|nüsse|nuss|kokos|soja|lecithin|emulgator|aroma|säure|säuerung|säureregulator|süßungsmittel|süßstoff|farbstoff|konservier|antioxida|stabilisator|verdickung|geliermittel|pektin|gelatine|feuchthalte|trennmittel|überzug|festigung|geschmacksverstärker|sirup|glukose|glucose|fruktose|fructose|dextrose|dextrin|invertzucker|karamell|honig|malz|kartoffel|tomate|zwiebel|knoblauch|paprika|karotte|möhre|gemüse|spinat|gurke|kräuter|gewürz|pfeffer|senf|essig|petersilie|basilikum|oregano|kurkuma|ingwer|zimt|chili|curry|muskat|fleisch|schwein|rind|hähnchen|geflügel|pute|speck|schinken|wurst|fisch|lachs|thunfisch|apfel|äpfel|birne|orange|zitrone|kirsch|erdbeer|himbeer|heidelbeer|johannisbeer|banane|traube|rosine|ananas|mango|aprikose|pfirsich|frucht|saft|konzentrat|extrakt|pulver|kaffee|tee|koffein|kohlensäure|vitamin|calcium|kalium|natrium|magnesium|eisen|jod|mineral|protein|eiweiß|faser|ballaststoff|cellulose|guarkern|johannisbrot|xanthan|carrageen|sonnenblume|raps|palm|oliven|sesam|leinsamen|samen|kerne|flocken|kleie|grieß|bohne|erbse|linse|kichererbse|\be ?\d{3}/;
+  function brauchbar(text){ const z = zutaten(text); return z.length > 0 && z.filter(x => WORT.test(x)).length / z.length >= .7; }
   function abstand(a, b){
     let v = Array.from({length: b.length + 1}, (_, i) => i);
     for(let i = 1; i <= a.length; i++){ const w = [i]; for(let j = 1; j <= b.length; j++) w[j] = Math.min(v[j] + 1, w[j - 1] + 1, v[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); v = w; }
@@ -132,7 +136,7 @@ const Logik = (() => {
   function zutatVerlauf(versionen){
     let L = [];
     for(const v of [...versionen].sort((a, b) => a.n - b.n)){
-      if(!v.z || zutaten(v.z).length < 2) continue;
+      if(!v.z || !brauchbar(v.z)) continue;
       const l = L[L.length - 1];
       if(l && l.z === v.z) continue;
       L.push({z: v.z, von: v.t ? v.t * 1000 : null});
@@ -147,6 +151,6 @@ const Logik = (() => {
     return {aenderungen: out, fassungen: L.length};
   }
 
-  return {parseQty, parseEingabe, key, qtyText, grundpreis, gleicheArt, barcodeOk, verlauf, urteil, mengeAm, naechste, zutaten, zutatDiff, zutatVerlauf, TAG};
+  return {parseQty, parseEingabe, key, qtyText, grundpreis, gleicheArt, barcodeOk, verlauf, urteil, mengeAm, naechste, zutaten, brauchbar, zutatDiff, zutatVerlauf, TAG};
 })();
 if(typeof module !== "undefined") module.exports = Logik;

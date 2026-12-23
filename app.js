@@ -312,7 +312,7 @@ function zeichneZutaten(){
   const z = akt.zut, W = z.aenderungen.slice().reverse();
   const eins = x => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b class="zahl">${x.von ? fmtDate(x.von) : "Datum unbekannt"}</b>${x.unsicher ? ` <span class="marker">unsicher</span>` : ""}<div>${x.neu.slice(0, 12).map(n => `<span class="tag neu">+ ${esc(gross(n))}</span>`).join("")}${x.weg.slice(0, 12).map(n => `<span class="tag weg">− ${esc(gross(n))}</span>`).join("")}</div></div>`;
   el.innerHTML = `<h2 style="margin:20px 0 4px">Zutaten-Verlauf</h2>` + (W.length ? W.slice(0, 3).map(eins).join("") + (W.length > 3 ? `<details><summary>${W.length - 3} ältere Änderungen</summary>${W.slice(3).map(eins).join("")}</details>` : "") +
-    `<p class="leise">Verglichen werden die eingetragenen Zutatenlisten. Manchmal wurde nur anders abgetippt.</p>` : `<p class="leise" style="margin-top:0">${akt.laedt ? "Wird geladen …" : z.fassungen > 1 ? "Keine echte Änderung gefunden." : "Bisher ist nur eine deutsche Zutatenliste erfasst."}</p>`);
+    `<p class="leise">Verglichen werden die eingetragenen Zutatenlisten. Manchmal wurde nur anders abgetippt.</p>` : `<p class="leise" style="margin-top:0">${akt.laedt ? "Wird geladen …" : z.fassungen > 1 ? "Keine echte Änderung gefunden." : "Es gibt noch keine zweite saubere deutsche Zutatenliste zum Vergleichen."}</p>`);
 }
 
 /* ---------- Diagramm: eine Reihe, eine Achse, Antippen zeigt den Wert ---------- */
@@ -376,7 +376,7 @@ const stand = p => ({q: kurz(p.quantity, 60) || null, z: kurz(p.ingredients_text
 function vergleiche(m, p){
   const out = [], a = Logik.parseQty(m.q), b = Logik.parseQty(p.quantity);
   if(a && b && Logik.key(a) !== Logik.key(b)) out.push(`Füllmenge: ${Logik.qtyText(a)} → ${Logik.qtyText(b)}`);
-  if(m.z && p.ingredients_text_de){ const d = Logik.zutatDiff(m.z, p.ingredients_text_de); if(d.neu.length || d.weg.length) out.push("Zutatenliste geändert"); }
+  if(Logik.brauchbar(m.z) && Logik.brauchbar(p.ingredients_text_de)){ const d = Logik.zutatDiff(m.z, p.ingredients_text_de); if(d.neu.length || d.weg.length) out.push("Zutatenliste geändert"); }
   return out;
 }
 function aktualisiereMerk(code, p, chg){
@@ -450,7 +450,7 @@ async function suche(text){
   L.sort((x, y) => y.de - x.de); // deutsche Einträge zuerst
   L.splice(15);
   if(b.status === "fulfilled") arr(b.value.j.items).forEach(x => dazu(x, "Drogerie"));
-  $("#treffer").innerHTML = L.length ? kasten("Treffer", `<ul class="liste">${L.map(x => prodZeile(x, esc([x.marke, x.q, x.art].filter(Boolean).join(" · ") || x.code))).join("")}</ul><p class="leise">Dein Produkt ist nicht dabei? Mit dem Barcode findest du es am sichersten.</p>`, "gold")
+  $("#treffer").innerHTML = L.length ? kasten("Treffer", `<ul class="liste">${L.map(x => prodZeile(x, esc([x.marke, Logik.parseQty(x.q) ? Logik.qtyText(Logik.parseQty(x.q)) : x.q, x.art].filter(Boolean).join(" · ") || x.code))).join("")}</ul><p class="leise">Dein Produkt ist nicht dabei? Mit dem Barcode findest du es am sichersten.</p>`, "gold")
     : kasten(a.status === "rejected" ? "Suche gestört" : "Keine Treffer", `<p style="margin:0">${a.status === "rejected" ? esc(a.reason.message) : `Zu „${esc(t)}“ wurde nichts gefunden. Versuch es kürzer oder scanne den Barcode.`}</p>`, "orange");
 }
 

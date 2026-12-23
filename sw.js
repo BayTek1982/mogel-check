@@ -1,5 +1,5 @@
 /* Zuerst Internet, ohne Internet die gespeicherte Fassung. Alle eigenen Dateien werden beim ersten Besuch abgelegt. */
-const CACHE = "mogel-v3";
+const CACHE = "mogel-v4";
 const DATEIEN = ["./", "stil.css", "logik.js", "app.js", "kompass-start.js", "kompass-farben.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "fonts/jetbrains-mono-bold.woff2", "vendor/html5-qrcode.min.js"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("mogel-v") && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
